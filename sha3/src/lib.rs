@@ -33,6 +33,13 @@ use digest::zeroize::{Zeroize, ZeroizeOnDrop};
 mod macros;
 mod state;
 
+#[cfg(all(
+    target_os = "zkvm",
+    target_vendor = "risc0",
+    target_arch = "riscv32"
+))]
+pub mod pico;
+
 use crate::state::Sha3State;
 
 // Paddings

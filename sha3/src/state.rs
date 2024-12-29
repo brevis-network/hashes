@@ -1,6 +1,13 @@
 const PLEN: usize = 25;
 const DEFAULT_ROUND_COUNT: usize = 24;
 
+#[cfg(all(
+    target_os = "zkvm",
+    target_vendor = "risc0",
+    target_arch = "riscv32"
+))]
+use crate::pico;
+
 #[derive(Clone)]
 pub(crate) struct Sha3State<const ROUNDS: usize = DEFAULT_ROUND_COUNT> {
     pub state: [u64; PLEN],
@@ -22,7 +29,7 @@ impl<const ROUNDS: usize> Sha3State<ROUNDS> {
             *s ^= u64::from_le_bytes(b.try_into().unwrap());
         }
 
-        keccak::p1600(&mut self.state, ROUNDS);
+        self.permute();
     }
 
     pub fn as_bytes(&self, out: &mut [u8]) {
@@ -32,6 +39,22 @@ impl<const ROUNDS: usize> Sha3State<ROUNDS> {
     }
 
     pub fn permute(&mut self) {
-        keccak::p1600(&mut self.state, ROUNDS);
+        #[cfg(all(
+            target_os = "zkvm",
+            target_vendor = "risc0",
+            target_arch = "riscv32"
+        ))]
+        {
+            pico::keccak_permute(&mut self.state);
+        }
+
+        #[cfg(not(all(
+            target_os = "zkvm",
+            target_vendor = "risc0",
+            target_arch = "riscv32"
+        )))]
+        {
+            keccak::p1600(&mut self.state, ROUNDS);
+        }
     }
 }

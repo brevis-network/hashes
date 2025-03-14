@@ -63,7 +63,7 @@
     html_logo_url = "https://raw.githubusercontent.com/RustCrypto/media/6ee8e381/logo.svg",
     html_favicon_url = "https://raw.githubusercontent.com/RustCrypto/media/6ee8e381/logo.svg"
 )]
-#![forbid(unsafe_code)]
+// #![forbid(unsafe_code)]
 #![warn(missing_docs, rust_2018_idioms)]
 
 pub use digest::{self, Digest};
@@ -86,6 +86,14 @@ use digest::{
 #[macro_use]
 mod macros;
 mod state;
+
+
+#[cfg(all(
+    target_os = "zkvm",
+    target_vendor = "risc0",
+    target_arch = "riscv32"
+))]
+pub mod pico;
 
 use crate::state::Sha3State;
 

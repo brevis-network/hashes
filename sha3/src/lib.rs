@@ -87,12 +87,7 @@ use digest::{
 mod macros;
 mod state;
 
-
-#[cfg(all(
-    target_os = "zkvm",
-    target_vendor = "risc0",
-    target_arch = "riscv32"
-))]
+#[cfg(all(target_os = "zkvm", target_vendor = "pico", target_arch = "riscv64"))]
 pub mod pico;
 
 use crate::state::Sha3State;

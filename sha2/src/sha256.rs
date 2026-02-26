@@ -1,9 +1,12 @@
 use digest::{generic_array::GenericArray, typenum::U64};
 
 cfg_if::cfg_if! {
-    if #[cfg(all(target_os = "zkvm", target_vendor = "risc0", target_arch = "riscv32"))] {
+    if #[cfg(all(target_os = "zkvm", target_vendor = "pico", target_arch = "riscv64"))] {
         mod pico;
         use pico::compress;
+    } else if #[cfg(feature = "force-soft-compact")] {
+        mod soft_compact;
+        use soft_compact::compress;
     } else if #[cfg(feature = "force-soft")] {
         mod soft;
         use soft::compress;

@@ -46,7 +46,7 @@ impl Sha3State {
             *s ^= u64::from_le_bytes(b.try_into().unwrap());
         }
 
-        keccak::p1600(&mut self.state, self.round_count);
+        self.permute();
     }
 
     #[inline(always)]
@@ -58,6 +58,13 @@ impl Sha3State {
 
     #[inline(always)]
     pub(crate) fn permute(&mut self) {
+        #[cfg(all(target_os = "zkvm", target_vendor = "pico", target_arch = "riscv64"))]
+        if self.round_count == DEFAULT_ROUND_COUNT {
+            crate::pico::keccak_permute(&mut self.state);
+            return;
+        }
+
+        // TurboSHAKE uses fewer rounds than the Pico syscall supports.
         keccak::p1600(&mut self.state, self.round_count);
     }
 }
